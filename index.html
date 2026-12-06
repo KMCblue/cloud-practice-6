@@ -8,34 +8,46 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+
   <header>
     <h1>Cloud Tasks Dashboard</h1>
     <p>GitHub Pages + Cloudflare Workers + Supabase</p>
   </header>
 
   <main>
+
     <section class="panel">
       <h2>Статистика</h2>
-      <div id="stats" class="stats">Завантаження...</div>
+      <div id="stats" class="stats">
+        Завантаження...
+      </div>
     </section>
 
     <section class="panel">
       <div class="toolbar">
-  <h2>Завдання</h2>
+        <h2>Завдання</h2>
 
-  <div class="search-controls">
-    <input
-      type="text"
-      id="searchInput"
-      placeholder="Пошук за назвою..."
-    >
+        <div class="search-controls">
+          <input
+            type="text"
+            id="searchInput"
+            placeholder="Пошук за назвою..."
+            autocomplete="off"
+          >
 
-    <button id="refreshBtn">Оновити</button>
-  </div>
-</div>
+          <button id="refreshBtn" type="button">
+            Оновити
+          </button>
+        </div>
+      </div>
+
       <p id="message"></p>
-      <div id="tasks" class="tasks"></div>
+
+      <div id="tasks" class="tasks">
+        Завантаження завдань...
+      </div>
     </section>
+
   </main>
 
   <footer>
@@ -43,5 +55,8 @@
   </footer>
 
   <script src="script.js"></script>
+
 </body>
 </html>
+
+
