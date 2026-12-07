@@ -1,14 +1,17 @@
 
+
 const API_BASE = "https://cloud-practice-6.kentkop746.workers.dev";
 
 const tasksContainer = document.getElementById("tasks");
 const statsContainer = document.getElementById("stats");
 const message = document.getElementById("message");
 const refreshBtn = document.getElementById("refreshBtn");
-const searchInput = document.getElementById("searchInput");
+const newTasksBtn = document.getElementById("newTasksBtn");
 
 let allTasks = [];
+let showOnlyNew = false;
 
+// Завантаження завдань
 async function loadTasks() {
   message.textContent = "Завантаження завдань...";
   message.className = "";
@@ -21,17 +24,18 @@ async function loadTasks() {
     }
 
     const data = await response.json();
+    allTasks = data.tasks || [];
 
-    allTasks = data.tasks;
-    renderTasks(allTasks);
+    renderTasks();
 
-    message.textContent = `Завантажено: ${data.count}`;
+    message.textContent = `Завантажено: ${allTasks.length}`;
   } catch (error) {
     message.textContent = `Помилка: ${error.message}`;
     message.className = "error";
   }
 }
 
+// Завантаження статистики
 async function loadStats() {
   try {
     const response = await fetch(`${API_BASE}/api/stats`);
@@ -52,19 +56,24 @@ async function loadStats() {
     `;
   } catch (error) {
     statsContainer.innerHTML =
-      `<p class="error">Не вдалося завантажити статистику</p>`;
+      '<p class="error">Не вдалося завантажити статистику</p>';
   }
 }
 
-function renderTasks(tasks) {
+// Відображення завдань
+function renderTasks() {
   tasksContainer.innerHTML = "";
 
-  if (tasks.length === 0) {
+  const visibleTasks = showOnlyNew
+    ? allTasks.filter(task => task.status === "new")
+    : allTasks;
+
+  if (visibleTasks.length === 0) {
     tasksContainer.textContent = "Завдань не знайдено.";
     return;
   }
 
-  for (const task of tasks) {
+  for (const task of visibleTasks) {
     const card = document.createElement("article");
     card.className = `task priority-${task.priority}`;
 
@@ -81,16 +90,7 @@ function renderTasks(tasks) {
   }
 }
 
-function searchTasks() {
-  const query = searchInput.value.trim().toLowerCase();
-
-  const filteredTasks = allTasks.filter(task =>
-    String(task.title).toLowerCase().includes(query)
-  );
-
-  renderTasks(filteredTasks);
-}
-
+// Захист тексту від HTML-вставок
 function escapeHtml(value) {
   return String(value)
     .replaceAll("&", "&amp;")
@@ -100,11 +100,29 @@ function escapeHtml(value) {
     .replaceAll("'", "&#039;");
 }
 
-async function loadAll() {
-  await Promise.all([loadTasks(), loadStats()]);
+// Перемикання відображення нових завдань
+function toggleNewTasks() {
+  showOnlyNew = !showOnlyNew;
+
+  newTasksBtn.textContent = showOnlyNew
+    ? "Показати всі"
+    : "Тільки нові";
+
+  renderTasks();
 }
 
-searchInput.addEventListener("input", searchTasks);
+// Оновлення всіх даних
+async function loadAll() {
+  await Promise.all([
+    loadTasks(),
+    loadStats()
+  ]);
+}
+
+// Обробники кнопок
+newTasksBtn.addEventListener("click", toggleNewTasks);
 refreshBtn.addEventListener("click", loadAll);
 
+// Початкове завантаження
 loadAll();
+
